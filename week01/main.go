@@ -18,7 +18,7 @@ func main() {
 			i+1, days, ok, msg)
 	}
 
-	reader := "teacher"
+	reader := "guest"
 
 	switch reader {
 	case "student":
