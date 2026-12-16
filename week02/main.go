@@ -14,5 +14,15 @@ func main() {
 		Year:   2022,
 	}
 
-	fmt.Println(book)
+	c := catalog.New()
+
+	if err := c.Add(book); err != nil {
+		fmt.Println(err)
+		return
+	}
+	fmt.Println("Added:", book)
+
+	if err := c.Add(book); err != nil {
+		fmt.Println(err)
+	}
 }
