@@ -25,4 +25,14 @@ func main() {
 	if err := c.Add(book); err != nil {
 		fmt.Println(err)
 	}
+
+	for _, id := range []int{2, 42} {
+		found, err := c.FindByID(id)
+		if err != nil {
+			fmt.Println(err)
+			continue
+		}
+
+		fmt.Println("Found:", found)
+	}
 }
