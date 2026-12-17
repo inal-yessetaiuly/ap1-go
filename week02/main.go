@@ -1,44 +1,62 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 
 	"catalogapp/catalog"
 )
 
-func main() {
-	book := catalog.Book{
-		ID:     2,
-		Title:  "Let's Go",
-		Author: "Alex Edwards",
-		Year:   2022,
-	}
-
-	c := catalog.New()
-
-	if err := c.Add(book); err != nil {
-		fmt.Println(err)
+func show(f catalog.Finder, id int) {
+	book, err := f.FindByID(id)
+	if errors.Is(err, catalog.ErrNotFound) {
+		fmt.Println("not found:", id)
 		return
 	}
-	fmt.Println("Added:", book)
+	if err != nil {
+		fmt.Println("error:", err)
+		return
+	}
+	fmt.Println("found:", book)
+}
 
-	if err := c.Add(book); err != nil {
-		fmt.Println(err)
+type fakeFinder struct{}
+
+func (fakeFinder) FindByID(id int) (catalog.Book, error) {
+	return catalog.Book{
+		ID:     id,
+		Title:  "Test Book",
+		Author: "Nobody",
+		Year:   2000,
+	}, nil
+}
+
+func main() {
+	c := catalog.New()
+
+	books := []catalog.Book{
+		{ID: 1, Title: "The Go Programming Language", Author: "Donovan & Kernighan", Year: 2015},
+		{ID: 2, Title: "Let's Go", Author: "Alex Edwards", Year: 2022},
+		{ID: 1, Title: "Duplicate Book", Author: "Someone", Year: 2020},
 	}
 
-	for _, id := range []int{2, 42} {
-		found, err := c.FindByID(id)
-		if err != nil {
-			fmt.Println(err)
-			continue
+	for _, book := range books {
+		if err := c.Add(book); err != nil {
+			fmt.Println("error:", err)
 		}
-
-		fmt.Println("Found:", found)
 	}
 
-	fmt.Println("Books in catalog:", c.Len())
-
+	fmt.Println("books in catalog:", c.Len())
 	for i, book := range c.All() {
 		fmt.Println(i+1, book)
 	}
+
+	show(c, 2)
+	show(c, 42)
+
+	_, err := c.FindByID(42)
+	fmt.Println(err)
+	fmt.Println(errors.Is(err, catalog.ErrNotFound))
+
+	show(fakeFinder{}, 7)
 }
