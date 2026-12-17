@@ -35,4 +35,10 @@ func main() {
 
 		fmt.Println("Found:", found)
 	}
+
+	fmt.Println("Books in catalog:", c.Len())
+
+	for i, book := range c.All() {
+		fmt.Println(i+1, book)
+	}
 }
