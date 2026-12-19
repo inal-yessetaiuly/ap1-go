@@ -3,6 +3,7 @@ package catalog
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -87,4 +88,20 @@ func (c *Catalog) Search(query string) []Book {
 	}
 
 	return matches
+}
+
+func (c *Catalog) Remove(id int) error {
+	i, ok := c.byID[id]
+	if !ok {
+		return fmt.Errorf("remove %d: %w", id, ErrNotFound)
+	}
+
+	c.books = slices.Delete(c.books, i, i+1)
+	delete(c.byID, id)
+
+	for pos := i; pos < len(c.books); pos++ {
+		c.byID[c.books[pos].ID] = pos
+	}
+
+	return nil
 }

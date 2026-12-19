@@ -81,4 +81,23 @@ func main() {
 	for _, book := range c.Search("gO") {
 		fmt.Println(book)
 	}
+
+	if err := c.Add(catalog.Book{
+		ID:     3,
+		Title:  "Learning Go",
+		Author: "Jon Bodner",
+		Year:   2024,
+	}); err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	if err := c.Remove(2); err != nil {
+		fmt.Println(err)
+		return
+	}
+
+	fmt.Println("Books after removal:", c.Len())
+	show(c, 3)
+	show(c, 2)
 }
