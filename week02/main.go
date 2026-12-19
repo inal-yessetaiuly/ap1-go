@@ -31,6 +31,12 @@ func (fakeFinder) FindByID(id int) (catalog.Book, error) {
 	}, nil
 }
 
+type emptyFinder struct{}
+
+func (emptyFinder) FindByID(_ int) (catalog.Book, error) {
+	return catalog.Book{}, catalog.ErrNotFound
+}
+
 func main() {
 	c := catalog.New()
 
@@ -59,4 +65,5 @@ func main() {
 	fmt.Println(errors.Is(err, catalog.ErrNotFound))
 
 	show(fakeFinder{}, 7)
+	show(emptyFinder{}, 99)
 }
