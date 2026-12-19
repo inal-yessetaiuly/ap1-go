@@ -66,4 +66,14 @@ func main() {
 
 	show(fakeFinder{}, 7)
 	show(emptyFinder{}, 99)
+
+	if err := c.Rename(2, "Go Practice"); err != nil {
+		fmt.Println(err)
+	} else {
+		show(c, 2)
+	}
+
+	if err := c.Rename(99, "New title"); err != nil {
+		fmt.Println(err)
+	}
 }
