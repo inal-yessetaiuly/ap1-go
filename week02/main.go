@@ -100,4 +100,24 @@ func main() {
 	fmt.Println("Books after removal:", c.Len())
 	show(c, 3)
 	show(c, 2)
+
+	sliceCatalog := SliceCatalog{books: c.All()}
+
+	fmt.Println("Slice catalog:")
+	show(sliceCatalog, 3)
+	show(sliceCatalog, 2)
+}
+
+type SliceCatalog struct {
+	books []catalog.Book
+}
+
+func (c SliceCatalog) FindByID(id int) (catalog.Book, error) {
+	for _, book := range c.books {
+		if book.ID == id {
+			return book, nil
+		}
+	}
+
+	return catalog.Book{}, fmt.Errorf("find %d: %w", id, catalog.ErrNotFound)
 }
