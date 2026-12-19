@@ -3,6 +3,7 @@ package catalog
 import (
 	"errors"
 	"fmt"
+	"strings"
 )
 
 type Book struct {
@@ -72,4 +73,18 @@ func (c *Catalog) Rename(id int, title string) error {
 
 	c.books[i].Title = title
 	return nil
+}
+
+func (c *Catalog) Search(query string) []Book {
+	query = strings.ToLower(query)
+	var matches []Book
+
+	for _, book := range c.books {
+		title := strings.ToLower(book.Title)
+		if strings.Contains(title, query) {
+			matches = append(matches, book)
+		}
+	}
+
+	return matches
 }

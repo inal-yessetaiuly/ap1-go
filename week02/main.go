@@ -76,4 +76,9 @@ func main() {
 	if err := c.Rename(99, "New title"); err != nil {
 		fmt.Println(err)
 	}
+
+	fmt.Println("Search: gO")
+	for _, book := range c.Search("gO") {
+		fmt.Println(book)
+	}
 }
