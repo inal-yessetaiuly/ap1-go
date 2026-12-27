@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"sync"
+	"time"
 )
 
 type Book struct {
@@ -39,10 +40,14 @@ func CountSequential(books []Book, after int) int {
 }
 
 func CountChannels(ctx context.Context, books []Book, after, workers int) (int, error) {
+	return CountChannelsWithDelay(ctx, books, after, workers, 0)
+}
+
+func CountChannelsWithDelay(ctx context.Context, books []Book, after, workers int, delay time.Duration) (int, error) {
+
 	if workers < 1 {
 		return 0, fmt.Errorf("workers must be at least 1")
 	}
-
 	jobs := make(chan Book)   // Сюда отправляем книги.
 	results := make(chan int) // Сюда работники отправляют по 1 за совпадение.
 	var wg sync.WaitGroup
@@ -53,6 +58,9 @@ func CountChannels(ctx context.Context, books []Book, after, workers int) (int, 
 			defer wg.Done() // Сообщаем о завершении, даже при раннем return.
 
 			for book := range jobs {
+				if delay > 0 {
+					time.Sleep(delay)
+				}
 				if book.Year <= after {
 					continue
 				}
