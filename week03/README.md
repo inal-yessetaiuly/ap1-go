@@ -1,0 +1,1 @@
+The producer closes jobs when it finishes sending books or when the context is canceled. The coordinator waits for all workers before closing results. The mutex protects the shared counter while a worker runs total++. A worker can stop waiting to send a result when ctx.Done() closes, and its loop over jobs ends once that channel is closed and empty.
