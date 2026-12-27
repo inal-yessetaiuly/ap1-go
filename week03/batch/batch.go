@@ -1,6 +1,10 @@
 package batch
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"sync"
+)
 
 type Book struct {
 	ID    int
@@ -32,4 +36,56 @@ func CountSequential(books []Book, after int) int {
 	}
 
 	return total
+}
+
+func CountChannels(ctx context.Context, books []Book, after, workers int) (int, error) {
+	if workers < 1 {
+		return 0, fmt.Errorf("workers must be at least 1")
+	}
+
+	jobs := make(chan Book)   // Сюда отправляем книги.
+	results := make(chan int) // Сюда работники отправляют по 1 за совпадение.
+	var wg sync.WaitGroup
+
+	for w := 0; w < workers; w++ {
+		wg.Add(1) // Учитываем работника до запуска.
+		go func() {
+			defer wg.Done() // Сообщаем о завершении, даже при раннем return.
+
+			for book := range jobs {
+				if book.Year <= after {
+					continue
+				}
+
+				select {
+				case results <- 1:
+				case <-ctx.Done():
+					return // Выходим, если работу отменили.
+				}
+			}
+		}()
+	}
+
+	go func() {
+		defer close(jobs) // Раздающий закрывает jobs, когда заканчивает.
+		for _, book := range books {
+			select {
+			case jobs <- book:
+			case <-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	go func() {
+		wg.Wait()      // Ждём, пока закончат все работники.
+		close(results) // Теперь никто больше не отправит результат.
+	}()
+
+	total := 0
+	for result := range results {
+		total += result
+	}
+
+	return total, ctx.Err()
 }
