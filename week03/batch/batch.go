@@ -89,3 +89,35 @@ func CountChannels(ctx context.Context, books []Book, after, workers int) (int, 
 
 	return total, ctx.Err()
 }
+
+func CountMutex(books []Book, after, workers int) int {
+	if workers <= 1 {
+		return CountSequential(books, after)
+	}
+
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	total := 0
+
+	size := (len(books)-1)/workers + 1 // Размер части с округлением вверх.
+
+	for start := 0; start < len(books); start += size {
+		end := min(start+size, len(books))
+		wg.Add(1)
+
+		go func(part []Book) {
+			defer wg.Done()
+
+			for _, book := range part {
+				if book.Year > after {
+					mu.Lock()   // Получаем доступ к счётчику.
+					total++     // Увеличиваем общий счётчик.
+					mu.Unlock() // Освобождаем доступ.
+				}
+			}
+		}(books[start:end]) // Передаём горутине её часть книг.
+	}
+
+	wg.Wait() // Ждём, пока все части будут обработаны.
+	return total
+}

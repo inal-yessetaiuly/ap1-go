@@ -13,8 +13,10 @@ func main() {
 
 	seq := batch.CountSequential(books, after)
 	count, err := batch.CountChannels(context.Background(), books, after, 4)
+	mu := batch.CountMutex(books, after, 4)
 
 	fmt.Println("sequential:", seq)
 	fmt.Println("channels:", count, err)
-	fmt.Println("equal:", seq == count && err == nil)
+	fmt.Println("mutex:", mu)
+	fmt.Println("all equal:", err == nil && seq == count && count == mu)
 }
