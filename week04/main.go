@@ -1,12 +1,13 @@
 package main
 
 import (
-	"encoding/json"
-	"log"
-	"net/http"
-
 	"catalogserver/batch"
 	"catalogserver/catalog"
+	"encoding/json"
+	"errors"
+	"log"
+	"net/http"
+	"strconv"
 )
 
 type server struct {
@@ -35,10 +36,27 @@ func (s *server) listBooks(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.books.All())
 }
 
+func (s *server) getBook(w http.ResponseWriter, r *http.Request) {
+	id, err := strconv.Atoi(r.PathValue("id"))
+	if err != nil || id < 1 {
+		writeError(w, http.StatusBadRequest, "id must be a positive integer")
+		return
+	}
+
+	book, err := s.books.FindByID(id)
+	if errors.Is(err, catalog.ErrNotFound) {
+		writeError(w, http.StatusNotFound, "book not found")
+		return
+	}
+
+	writeJSON(w, http.StatusOK, book)
+}
+
 func newMux(s *server) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /books", s.listBooks)
+	mux.HandleFunc("GET /books/{id}", s.getBook)
 	return mux
 }
 
